@@ -1,0 +1,18 @@
+Splunk Server — Ubuntu
+sudo /opt/splunk/bin/splunk status --run-as-root || \
+sudo /opt/splunk/bin/splunk start --accept-license --answer-yes --run-as-root
+sudo ss -lntp | grep -E ':(8000|9997|8089)\b'
+sudo /opt/splunk/bin/splunk display listen --run-as-root
+
+
+DC01 — Windows Server 2019
+Get-Service NTDS,DNS,Netlogon,KDC,ADWS,Sysmon64,SplunkForwarder |
+    Select-Object Name,Status,StartType
+Start-Service Sysmon64
+Start-Service SplunkForwarder
+Test-NetConnection 192.168.28.20 -Port 9997
+Get-NetTCPConnection `
+    -RemoteAddress 192.168.28.20 `
+    -RemotePort 9997 `
+    -ErrorAction SilentlyContinue |
+    Select-Object RemoteAddress,RemotePort,State
